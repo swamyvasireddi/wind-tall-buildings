@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wind Effects on Tall Buildings</title>
+<meta name="description" content="Interactive dashboard: wind, weather, ground and terrain effects on a 50-storey, a 100-storey and an 828 m supertall tower (CFD + FEM + spectral wind response).">
+<link rel="stylesheet" href="css/style.css">
+<script>/* apply saved theme before paint */try{var t=localStorage.getItem('wtb-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body>
+<!-- ======= data (each file sets a window.* global; missing files are tolerated) ======= -->
+<script src="lib/plotly.min.js"></script>
+<script src="data/buildings.js"></script>
+<script src="data/conditions.js"></script>
+<script src="data/response_grid.js"></script>
+<script src="data/fem_modes.js"></script>
+<script src="data/cp_B50_0.js"></script>
+<script src="data/cp_B50_90.js"></script>
+<script src="data/cp_B100_0.js"></script>
+<script src="data/cp_B100_45.js"></script>
+<script src="data/cp_BK_0.js"></script>
+<script src="data/cp_BK_60.js"></script>
+<script src="img/cfd_manifest.js"></script>
+<script src="img/fem_manifest.js"></script>
+
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="12" y="4" width="8" height="24" rx="1"/><path d="M2 9h7M2 15h8M2 21h6" stroke-linecap="round"/></svg>
+    <div>
+      <h1>Wind Effects on Tall Buildings</h1>
+      <p class="sub">CFD aerodynamics · FEM dynamics with soil–structure interaction · spectral gust response — under changing wind, weather, ground and terrain</p>
+    </div>
+  </div>
+  <nav class="bsel" id="bsel" aria-label="Building"></nav>
+  <button class="theme-btn" id="themeBtn" title="Toggle light / dark theme" aria-label="Toggle theme">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<div class="layout">
+  <!-- ================= CONTROLS ================= -->
+  <aside class="controls" aria-label="Scenario controls">
+    <section class="ctl">
+      <div class="ctl-h"><h2>Wind speed</h2><span class="tip" data-tip="V_ref = 10-minute mean wind speed at 10 m height over open terrain (EN 1991-1-4 basic wind speed, z0 = 0.05 m). The profile is then transferred to the selected terrain.">i</span></div>
+      <div class="vbig"><span id="vVal">30</span><small>m/s V<sub>ref</sub></small></div>
+      <input type="range" id="vSlider" min="10" max="70" step="1" value="30" aria-label="Reference wind speed">
+      <div class="vmarks" id="vMarks"></div>
+      <div class="vscale"><span>10</span><span>25</span><span>40</span><span>55</span><span>70</span></div>
+      <dl class="vinfo">
+        <div><dt>3-s gust at 10 m</dt><dd id="vGust">–</dd></div>
+        <div><dt>Mean, km/h</dt><dd id="vKmh">–</dd></div>
+        <div><dt>Beaufort</dt><dd id="vBft">–</dd></div>
+        <div><dt>Saffir–Simpson</dt><dd id="vSS">–</dd></div>
+      </dl>
+      <p class="hint" id="ctxNote"></p>
+    </section>
+
+    <section class="ctl">
+      <div class="ctl-h"><h2>Weather / air</h2><span class="tip" data-tip="Air density from the CIPM-2007 moist-air equation (common/air.py). Wind load scales with ρ; A4 adds rain momentum (1 + LWC/ρ).">i</span></div>
+      <div class="airgrid" id="airSel"></div>
+      <p class="hint" id="airInfo"></p>
+    </section>
+
+    <section class="ctl">
+      <div class="ctl-h"><h2>Ground condition</h2><span class="tip" data-tip="Soil–structure interaction. A raised water table reduces effective stress, hence Gmax ∝ (σ'v)^0.5 and the foundation springs; flooding adds buoyancy on the raft.">i</span></div>
+      <div class="seg" id="groundSel"></div>
+      <label class="chk" id="floodWrap" hidden><input type="checkbox" id="floodT0"> Flooded plain upwind → terrain T0</label>
+      <p class="hint" id="groundInfo"></p>
+    </section>
+
+    <section class="ctl">
+      <div class="ctl-h"><h2>Terrain</h2><span class="tip" data-tip="EN 1991-1-4 Table 4.1 roughness. Vm(z) = kr·ln(z/z0)·V_ref, Iu = 1/ln(z/z0), log law capped at 1000 m.">i</span></div>
+      <div class="seg seg4" id="terrainSel"></div>
+      <p class="hint" id="terrainInfo"></p>
+    </section>
+
+    <section class="ctl">
+      <div class="ctl-h"><h2>Wind direction</h2><span class="tip" data-tip="The two directions computed by CFD for this building. 0° wind blows towards +x (building axes).">i</span></div>
+      <div class="seg" id="dirSel"></div>
+      <p class="hint" id="dirInfo"></p>
+    </section>
+
+    <section class="ctl" id="dampCtl">
+      <div class="ctl-h"><h2>Structural damping</h2><span class="tip" data-tip="Inherent damping ratio used in the response analysis (from buildings.json). An alternative damping dataset is offered only when the analysis provides one.">i</span></div>
+      <div class="seg" id="dampSel"></div>
+      <p class="hint" id="dampInfo"></p>
+    </section>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+    <section class="scenario" id="scenario" aria-live="polite"></section>
+
+    <section class="kpis" id="kpis" aria-label="Key results"></section>
+
+    <section class="row r-3d">
+      <article class="card">
+        <div class="card-h"><h3>3D building &amp; approaching wind</h3><span class="tag" id="tag3d"></span></div>
+        <div id="ch3d" class="chart tall"></div>
+        <p class="cap" id="cap3d"></p>
+      </article>
+      <article class="card">
+        <div class="card-h"><h3>Sway — deflected shape</h3>
+          <div class="mini-ctl"><button id="playBtn" class="btn-s" aria-label="Pause animation">❚❚ Pause</button></div>
+        </div>
+        <div id="chSway" class="chart tall"></div>
+        <p class="cap">Illustrative animation, amplitude from analysis: mode shape × (mean + fluctuating response at f<sub>1</sub>), plotted 4× faster than real time. Envelope = ± peak.</p>
+      </article>
+    </section>
+
+    <section class="row r-2">
+      <article class="card">
+        <div class="card-h"><h3>Wind profile at the site</h3><span class="tag" id="tagProf"></span></div>
+        <div id="chProfile" class="chart"></div>
+        <p class="cap">Mean speed V<sub>m</sub>(z) and turbulence intensity I<sub>u</sub>(z) for the selected terrain (EN 1991-1-4). Dashed line = building height.</p>
+      </article>
+      <article class="card">
+        <div class="card-h"><h3>Response vs wind speed</h3>
+          <div class="tabs" id="respTabs" role="tablist">
+            <button data-k="disp" class="on" role="tab">Top displacement</button>
+            <button data-k="acc" role="tab">Acceleration</button>
+            <button data-k="mom" role="tab">Base moment</button>
+          </div>
+        </div>
+        <div id="chResp" class="chart"></div>
+        <p class="cap" id="capResp"></p>
+      </article>
+    </section>
+
+    <section class="row r-1">
+      <article class="card accent">
+        <div class="card-h"><h3>Weather effect — all six air conditions at the current wind speed</h3><span class="tag" id="tagAir"></span></div>
+        <div class="grid3">
+          <div id="chAirRho" class="chart short"></div>
+          <div id="chAirM" class="chart short"></div>
+          <div id="chAirA" class="chart short"></div>
+        </div>
+        <p class="cap" id="capAir"></p>
+      </article>
+    </section>
+
+    <section class="row r-1">
+      <article class="card">
+        <div class="card-h"><h3>Ground condition — soil–structure interaction</h3><span class="tag" id="tagGround"></span></div>
+        <div class="grid3">
+          <div id="chGF" class="chart short"></div>
+          <div id="chGQ" class="chart short"></div>
+          <div id="chGN" class="chart short"></div>
+        </div>
+        <p class="cap">First-mode frequencies with SSI, raft edge soil pressure and pile axial load range for G1 (normal), G2 (saturated) and G3 (flooded), at the current wind speed. Negative raft pressure = edge lift-off; negative pile load = tension (uplift).</p>
+      </article>
+    </section>
+
+    <section class="row r-1" id="gallerySec">
+      <article class="card">
+        <div class="card-h"><h3>CFD &amp; FEM figures</h3><span class="tag neutral" id="galCount"></span></div>
+        <div class="gallery" id="gallery"></div>
+        <p class="cap" id="galEmpty" hidden>No CFD / FEM figures available yet — they will appear here automatically when <code>dashboard/img/cfd_*.png</code> and <code>fem_*.png</code> are produced.</p>
+      </article>
+    </section>
+
+    <section class="row r-info">
+      <details class="card info" open>
+        <summary><h3>How to read this</h3></summary>
+        <ul>
+          <li>Pick a <b>building</b> (top right), then set the <b>scenario</b> on the left. Every tile and chart updates.</li>
+          <li><b>Tiles</b> show the peak response at the current wind speed. Colours: <span class="pill ok">OK</span> <span class="pill warn">Watch</span> <span class="pill fail">Exceeds</span>. Hover the <span class="tip inline">i</span> for definitions.</li>
+          <li><b>V<sub>ref</sub></b> is the wind at 10 m over open country. The wind at the top of the tower is much stronger: see “Mean wind at top”.</li>
+          <li>The <b>weather</b> chart isolates air density: same wind speed, different air. Bars show % change against standard air (A1).</li>
+          <li>The <b>ground</b> chart isolates soil softening and buoyancy: saturated or flooded ground lowers the natural frequency and the raft contact pressure.</li>
+          <li>Wind loads grow roughly with V²; resonant acceleration grows faster (≈V<sup>2.5–3.5</sup>); across-wind response peaks near the vortex-shedding speed.</li>
+        </ul>
+      </details>
+      <details class="card info" open>
+        <summary><h3>Methods</h3></summary>
+        <ul>
+          <li><b>Wind &amp; terrain:</b> EN 1991-1-4 log profile, k<sub>r</sub> = 0.19(z0/0.05)<sup>0.07</sup>, I<sub>u</sub> = 1/ln(z/z0); capped at 1000 m.</li>
+          <li><b>Air:</b> CIPM-2007 moist-air density; Sutherland viscosity; rain momentum factor 1 + LWC/ρ.</li>
+          <li><b>CFD:</b> OpenFOAM 12 steady RANS k-ω SST with ABL inlet; COST 732 domain; facade Cp, force and sectional coefficients; URANS for Strouhal number and CL′. CAARC validation at 2/3 H.</li>
+          <li><b>FEM:</b> OpenSeesPy 3D stick model calibrated to target frequencies, lumped masses; Gazetas raft + pile-group springs varied for G1–G3.</li>
+          <li><b>Response:</b> frequency-domain modal method — along-wind (background + resonant, Davenport peak factor), across-wind spectral model with St and CL′, AIJ-RLB torsion; comfort per ISO 10137 / NBCC, drift H/500, raft pressure and pile uplift.</li>
+        </ul>
+      </details>
+      <details class="card info" open>
+        <summary><h3>Assumptions &amp; limitations</h3></summary>
+        <ul id="assumptions">
+          <li>Buildings are <b>idealised</b>: CAARC block, generic square supertall and a simplified Y-plan Burj Khalifa (17 tiers + spire). Not the as-built structure.</li>
+          <li>Log-law wind profile used up to 828 m (documented simplification; real gradient-height and Ekman effects neglected).</li>
+          <li>Steady RANS gives mean pressures only; fluctuating/across-wind loads use literature-style spectral models with St and CL′.</li>
+          <li>SSI uses frequency-independent springs and dashpots; soil properties are generic site profiles, not borehole data.</li>
+          <li>3-s gust ≈ (1 + 2.3·I<sub>u</sub>(10 m))·V<sub>ref</sub> ≈ 1.43 V<sub>ref</sub> in open terrain; Saffir–Simpson uses a 1-min wind ≈ 1.11 × 10-min mean. Labels are indicative only.</li>
+          <li>Comfort limits shown are indicative bands; the actual criterion depends on frequency and return period (ISO 10137 / NBCC).</li>
+          <li>The sway animation is illustrative: the time signal is synthesised at f<sub>1</sub>; only its amplitudes come from the analysis.</li>
+          <li id="mockAssume" hidden><b>MOCK mode:</b> analysis results are not yet available; all response numbers are placeholders from simplified formulas computed in the browser, and must not be quoted.</li>
+        </ul>
+      </details>
+      <details class="card info" open>
+        <summary><h3>References &amp; team</h3></summary>
+        <ul>
+          <li>Full list: <a href="../docs/references.md">docs/references.md</a> · data contract: <a href="DATA_FORMAT.md">DATA_FORMAT.md</a></li>
+          <li>EN 1991-1-4:2005 Wind actions · ISO 10137:2007 · AIJ-RLB 2004 · NBCC 2015 Commentary I</li>
+          <li>Melbourne (1980) CAARC standard tall building comparison · Picard et al. (2008) CIPM-2007 · Gazetas (1991) foundation impedances</li>
+        </ul>
+        <div class="team">
+          <div><b>CFD</b><span>aerodynamics, OpenFOAM</span></div>
+          <div><b>Structural / FEM</b><span>OpenSees, response</span></div>
+          <div><b>Geotechnical</b><span>SSI, foundations</span></div>
+          <div><b>Wind climate</b><span>conditions, references</span></div>
+          <div><b>Design</b><span>dashboard</span></div>
+        </div>
+      </details>
+    </section>
+
+    <footer class="foot" id="foot"></footer>
+  </main>
+</div>
+
+<div id="tipbox" class="tipbox" role="tooltip" hidden></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

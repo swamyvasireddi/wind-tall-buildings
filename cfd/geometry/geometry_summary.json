@@ -1,0 +1,186 @@
+{
+ "convention": "p_cfd = R(-theta) p_bld; F_bld = R(+theta) F_cfd; wind towards +x in CFD",
+ "z_bottom_m": -2.0,
+ "files": {
+  "B50_bld.stl": {
+   "non_manifold_edges": 0,
+   "inconsistent_edges": 0,
+   "volume_m3": 257638.71052799994,
+   "min_tri_area": 696.7728,
+   "n_tri": 12,
+   "theta_deg": 0.0,
+   "rotation_applied_deg": -0.0,
+   "volume_expected_m3": 257630.3,
+   "bbox_min": [
+    -15.24,
+    -22.86,
+    -2.0
+   ],
+   "bbox_max": [
+    15.24,
+    22.86,
+    182.88
+   ]
+  },
+  "B50_0.stl": {
+   "non_manifold_edges": 0,
+   "inconsistent_edges": 0,
+   "volume_m3": 257638.71052799994,
+   "min_tri_area": 696.7728,
+   "n_tri": 12,
+   "theta_deg": 0.0,
+   "rotation_applied_deg": -0.0,
+   "volume_expected_m3": 257630.3,
+   "bbox_min": [
+    -15.24,
+    -22.86,
+    -2.0
+   ],
+   "bbox_max": [
+    15.24,
+    22.86,
+    182.88
+   ]
+  },
+  "B50_90.stl": {
+   "non_manifold_edges": 0,
+   "inconsistent_edges": 0,
+   "volume_m3": 257638.71052799994,
+   "min_tri_area": 696.7728,
+   "n_tri": 12,
+   "theta_deg": 90.0,
+   "rotation_applied_deg": -90.0,
+   "volume_expected_m3": 257630.3,
+   "bbox_min": [
+    -22.86,
+    -15.24,
+    -2.0
+   ],
+   "bbox_max": [
+    22.86,
+    15.24,
+    182.88
+   ]
+  },
+  "B100_bld.stl": {
+   "non_manifold_edges": 0,
+   "inconsistent_edges": 0,
+   "volume_m3": 1005000.0,
+   "min_tri_area": 1250.0,
+   "n_tri": 12,
+   "theta_deg": 0.0,
+   "rotation_applied_deg": -0.0,
+   "volume_expected_m3": 1005000.0,
+   "bbox_min": [
+    -25.0,
+    -25.0,
+    -2.0
+   ],
+   "bbox_max": [
+    25.0,
+    25.0,
+    400.0
+   ]
+  },
+  "B100_0.stl": {
+   "non_manifold_edges": 0,
+   "inconsistent_edges": 0,
+   "volume_m3": 1005000.0,
+   "min_tri_area": 1250.0,
+   "n_tri": 12,
+   "theta_deg": 0.0,
+   "rotation_applied_deg": -0.0,
+   "volume_expected_m3": 1005000.0,
+   "bbox_min": [
+    -25.0,
+    -25.0,
+    -2.0
+   ],
+   "bbox_max": [
+    25.0,
+    25.0,
+    400.0
+   ]
+  },
+  "B100_45.stl": {
+   "non_manifold_edges": 0,
+   "inconsistent_edges": 0,
+   "volume_m3": 1005000.0,
+   "min_tri_area": 1250.0,
+   "n_tri": 12,
+   "theta_deg": 45.0,
+   "rotation_applied_deg": -45.0,
+   "volume_expected_m3": 1005000.0,
+   "bbox_min": [
+    -35.355,
+    -35.355,
+    -2.0
+   ],
+   "bbox_max": [
+    35.355,
+    35.355,
+    400.0
+   ]
+  },
+  "BK_bld.stl": {
+   "non_manifold_edges": 0,
+   "inconsistent_edges": 0,
+   "volume_m3": 2571141.5955304992,
+   "min_tri_area": 1.7319999999999998,
+   "n_tri": 1050,
+   "theta_deg": 0.0,
+   "rotation_applied_deg": -0.0,
+   "volume_expected_m3": 2571124.4,
+   "bbox_min": [
+    -60.0,
+    -53.971,
+    -2.0
+   ],
+   "bbox_max": [
+    37.5,
+    53.971,
+    828.0
+   ]
+  },
+  "BK_0.stl": {
+   "non_manifold_edges": 0,
+   "inconsistent_edges": 0,
+   "volume_m3": 2571141.5955304992,
+   "min_tri_area": 1.7319999999999998,
+   "n_tri": 1050,
+   "theta_deg": 0.0,
+   "rotation_applied_deg": -0.0,
+   "volume_expected_m3": 2571124.4,
+   "bbox_min": [
+    -60.0,
+    -53.971,
+    -2.0
+   ],
+   "bbox_max": [
+    37.5,
+    53.971,
+    828.0
+   ]
+  },
+  "BK_60.stl": {
+   "non_manifold_edges": 0,
+   "inconsistent_edges": 0,
+   "volume_m3": 2571141.5955304992,
+   "min_tri_area": 1.732,
+   "n_tri": 1050,
+   "theta_deg": 60.0,
+   "rotation_applied_deg": -60.0,
+   "volume_expected_m3": 2571124.4,
+   "bbox_min": [
+    -37.5,
+    -53.971,
+    -2.0
+   ],
+   "bbox_max": [
+    60.0,
+    53.971,
+    828.0
+   ]
+  }
+ }
+}

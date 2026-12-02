@@ -1,0 +1,129 @@
+{
+ "units": "milli-g peak (1 milli-g = 0.00981 m/s2)",
+ "ISO10137_2007": {
+  "return_period_yr": 1,
+  "basis": "peak acceleration, frequency-dependent, 0.06-5 Hz (Annex D)",
+  "residential_mg": [
+   11.9,
+   10.6,
+   9.6,
+   8.9,
+   8.2,
+   7.2,
+   6.6,
+   6.1,
+   5.5,
+   5.0,
+   3.7
+  ],
+  "office_mg": [
+   17.8,
+   15.8,
+   14.4,
+   13.4,
+   12.2,
+   10.9,
+   9.9,
+   9.2,
+   8.2,
+   7.5,
+   5.6
+  ],
+  "hotel_mg": [
+   14.8,
+   13.2,
+   12.0,
+   11.2,
+   10.2,
+   9.1,
+   8.3,
+   7.7,
+   6.8,
+   6.2,
+   4.7
+  ],
+  "freqs_Hz": [
+   0.06,
+   0.08,
+   0.1,
+   0.12,
+   0.15,
+   0.2,
+   0.25,
+   0.3,
+   0.4,
+   0.5,
+   1.0
+  ],
+  "note": "Offices = 1.5 x residences (ISO 10137 Annex D, verified). The residences curve here is sqrt(2) x ISO 6897 curve 1 [a_rms = exp(-3.65 - 0.41 ln f)], which VTT (2016) reports as practically identical; the exact Fig. D.1 values were not accessible (paywalled). ISO 10137 gives no hotel curve; hotel = midpoint, a project assumption.",
+  "confidence": "medium",
+  "at_project_freqs": {
+   "0.0885 Hz": {
+    "residential": 10.1,
+    "office": 15.2
+   },
+   "0.12 Hz": {
+    "residential": 8.9,
+    "office": 13.4
+   },
+   "0.2 Hz": {
+    "residential": 7.2,
+    "office": 10.9
+   }
+  }
+ },
+ "NBCC_2015_commentary": {
+  "return_period_yr": 10,
+  "residential_mg": [
+   10,
+   15
+  ],
+  "hotel_mg": [
+   15,
+   20
+  ],
+  "office_mg": [
+   20,
+   30
+  ],
+  "note": "NBCC structural commentary: 10-30 milli-g (1-3 % g) peak at 10-yr, lower end for residential, upper end for office; frequency-independent. Common practice adopts 15 (residential), 20 (hotel) and 25 (office) milli-g (Isyumov 1995; Denoon & Strobel 2012). Hotel = practice value, not code.",
+  "confidence": "high (range); medium (hotel)"
+ },
+ "China_JGJ3_HK_2004": {
+  "return_period_yr": 10,
+  "residential_mg": 15.3,
+  "office_mg": 25.5,
+  "note": "JGJ 3-2010 / Hong Kong CoP: 0.15 m/s2 residential, 0.25 m/s2 office (Denoon & Strobel 2012).",
+  "confidence": "high"
+ },
+ "AIJ_GEH_2004": {
+  "return_period_yr": 1,
+  "curves": [
+   "H-10",
+   "H-30",
+   "H-50",
+   "H-70",
+   "H-90"
+  ],
+  "note": "Probabilistic perception curves: H-90 means 90 % of people perceive the motion. The ISO 10137 residences curve is close to H-90 (VTT 2016). The owner picks the acceptable perception level.",
+  "confidence": "high (definition)"
+ },
+ "ISO6897_1984": {
+  "return_period_yr": 5,
+  "basis": "r.m.s. over the worst 10 min, 0.063-1 Hz",
+  "curve1_rms": "a_rms = exp(-3.65 - 0.41 ln f) m/s2 (general-purpose buildings)",
+  "confidence": "medium (formula as commonly reproduced; standard not accessed)"
+ },
+ "Burj_design_context": {
+  "note": "RWDI aeroelastic tests predicted about 12 milli-g peak (residential levels, 1.5 % damping) for return periods of 1-10 yr, within ISO guidance without auxiliary damping. The first force-balance estimate (2003) was 37 milli-g for 5-yr (Irwin & Baker 2005).",
+  "confidence": "high"
+ },
+ "dashboard_default": {
+  "check_return_period_yr": 10,
+  "residential_mg": 15,
+  "hotel_mg": 20,
+  "office_mg": 25,
+  "warn_factor": 0.8,
+  "note": "Simple frequency-independent check at the 10-yr wind for the comfort traffic light; the ISO 10137 1-yr curve is shown for reference."
+ }
+}

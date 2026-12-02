@@ -1,0 +1,29 @@
+{
+ "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+ "gpu_mem_GB": {
+  "total": 6.44,
+  "free": 5.4
+ },
+ "GEMM_FP64_GFLOPS": {
+  "cpu": 292.0,
+  "gpu": 144.2
+ },
+ "GEMM_FP32_GFLOPS": {
+  "cpu": 437.1,
+  "gpu": 4568.1
+ },
+ "copy_bandwidth_GBs": {
+  "cpu": 20.3,
+  "gpu": 99.1
+ },
+ "CG_Poisson_1M_FP64_s_per_300it": {
+  "cpu_1core": 18.99,
+  "gpu": 0.76,
+  "speedup": 25.0
+ },
+ "CG_Poisson_1M_FP32_s_per_300it": {
+  "cpu_1core": 2.33,
+  "gpu": 0.52,
+  "speedup": 4.4
+ }
+}

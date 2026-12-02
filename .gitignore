@@ -1,0 +1,23 @@
+# large / machine-specific
+pylibs/
+tools/gpulibs/
+cfd/cases/
+cfd/cases2d/
+cfd/logs/
+cfd/logs_2d.txt
+logs/
+__pycache__/
+*.pyc
+# local progress monitor
+dashboard/progress.html
+dashboard/data/progress.js
+tools/progress.json
+tools/progress*.py
+tools/progress_loop.sh
+tools/start_monitor.sh
+tools/watch_terminal.sh
+tools/start_pipeline.sh
+tools/rerun_*.sh
+*.bat
+# third-party paper figures (cited in docs/references.md instead)
+research/src_figs/
